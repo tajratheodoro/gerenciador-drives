@@ -2,9 +2,9 @@
 
 Projeto de código aberto para explorar discos do Windows, localizar programas e jogos, revisar caches, transferir arquivos com backup e acompanhar o hardware.
 
-**Prévia 0.3.0** — A aba Discos lista os volumes locais montados no Windows com rótulo, montagem, capacidade e espaço livre. A aba Aplicativos inventaria programas do Registro (32 e 64 bits), jogos do Steam e pacotes AppX do usuário atual, compartilhando o filtro por volume. Use Atualizar depois de conectar ou remover uma unidade ou instalar um aplicativo. A consulta respeita as cotas do usuário e mostra unidades decimais (1 GB equivale a 1 bilhão de bytes).
+**Versão 1.0.0 (pré-publicação)** — Todas as cinco abas estão implementadas e validadas por testes automatizados: **Discos**, **Aplicativos**, **Limpeza**, **Transferências** e **Monitor**. A consulta respeita as cotas do usuário e mostra unidades decimais (1 GB equivale a 1 bilhão de bytes).
 
-O painel funciona em modo de leitura. A preferência de tema fica no computador. As outras três abas estão em desenvolvimento. Consulte a [especificação aprovada](docs/superpowers/specs/2026-12-21-gerenciador-drives-design.md) e o [plano da v1](docs/superpowers/plans/2026-12-21-v1.md).
+A preferência de tema fica no computador. Consulte a [especificação aprovada](docs/superpowers/specs/2026-12-21-gerenciador-drives-design.md), o [plano da v1](docs/superpowers/plans/2026-12-21-v1.md) e o [guia de release](docs/release.md).
 
 ## Analisar um volume
 
@@ -47,13 +47,14 @@ O teste visual usa Microsoft Edge e dados sintéticos. Os testes nativos requere
 2. Combine a busca por nome (ignora acentos e caixa), o filtro por **Volume** (compartilhado com **Discos**, incluindo **Volume desconhecido**) e o filtro por **Tipo** (Aplicativos ou Jogos).
 3. Para instalações com pasta única em volume identificado e sem tamanho informado, use **Medir pasta**. Apenas uma medição roda por vez e ela pode ser cancelada mesmo após filtrar a lista. O backend valida os ancestrais contra troca de pasta e ignora junções, pontos de redirecionamento e itens indisponíveis localmente.
 
-## Recursos previstos
+## Recursos implementados
 
-- Desinstalação integrada com os fluxos oficiais compatíveis com o Windows.
-- Verificação rápida de temporários e caches, com revisão individual antes da limpeza.
-- Transferência de arquivos pessoais com backup verificado e recuperação após interrupções.
-- Monitor de CPU, GPU, RAM e discos, com temperaturas quando os sensores estiverem disponíveis.
+- **Discos:** volumes montados, análise cancelável por pasta, maiores arquivos e seleção segura no Explorador.
+- **Aplicativos:** inventário por volume (Registro 32/64 bits, Steam e AppX), medição de pasta única e abertura do fluxo oficial de desinstalação (Steam ou Configurações do Windows) com bloqueio de pacotes protegidos.
+- **Limpeza:** verificação rápida de temporários (> 7 dias) e cache de disco de Edge e Chrome fechados, separação de resíduos incertos e envio confirmado apenas para a Lixeira.
+- **Transferências:** backup verificado com SHA-256, cópia verificada sem sobrescrita, retirada opcional dos originais à Lixeira e restauração em pasta vazia a partir do diário persistido.
+- **Monitor:** leitura de CPU e RAM a cada 2 segundos enquanto a aba está aberta (janela de 5 minutos / 150 amostras), sinalizando sensores indisponíveis e leituras desatualizadas sem substituir ausência por zero.
 
-## Distribuição prevista
+## Distribuição
 
-O instalador para Windows será disponibilizado em formato `.exe` nas [versões do projeto](https://github.com/tajratheodoro/gerenciador-drives/releases). O código próprio usa a [licença MIT](LICENSE).
+O instalador NSIS para Windows x64 pode ser gerado com `npm.cmd run tauri build -- --bundles nsis`. Consulte o [guia de release](docs/release.md) para verificação de SHA-256, notas sobre WebView2, assinatura digital e limitações conhecidas. O código próprio usa a [licença MIT](LICENSE).
