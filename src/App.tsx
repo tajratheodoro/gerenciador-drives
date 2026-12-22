@@ -12,6 +12,7 @@ import Disks from './Disks'
 import Apps from './Apps'
 import Cleanup from './Cleanup'
 import Transfers from './Transfers'
+import Monitor from './Monitor'
 
 const tabs = [
   { name: 'Discos', icon: HardDrive },
@@ -139,6 +140,8 @@ export default function App() {
               <Cleanup />
             ) : index === 3 ? (
               <Transfers />
+            ) : index === 4 ? (
+              <Monitor active={active === 4} />
             ) : (
               <div className="placeholder">
                 <h1>{name}</h1>

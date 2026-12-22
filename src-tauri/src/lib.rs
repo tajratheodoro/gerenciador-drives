@@ -2,6 +2,7 @@ mod apps;
 mod backup;
 mod cleanup;
 mod jobs;
+mod monitor;
 mod recycle;
 mod scan;
 mod transfer;
@@ -21,6 +22,7 @@ pub fn run() {
         .manage(backup::TransferState::default())
         .manage(cleanup::CleanupState::default())
         .manage(recycle::MutationLock::default())
+        .manage(monitor::MonitorState::default())
         .manage(jobs::Jobs::default())
         .invoke_handler(tauri::generate_handler![
             list_volumes,
@@ -33,6 +35,7 @@ pub fn run() {
             transfer::copy_verified,
             transfer::recycle_originals,
             transfer::restore,
+            monitor::sample,
             uninstall::uninstall,
             cleanup::preview_cleanup,
             recycle::recycle_selected,

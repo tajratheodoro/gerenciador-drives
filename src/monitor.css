@@ -1,0 +1,95 @@
+.monitor-intro {
+  margin: 10px 0 18px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+  max-width: 72ch;
+}
+
+.monitor-meta {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.monitor-stale {
+  margin-bottom: 16px;
+}
+
+.monitor-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.monitor-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 20px;
+  border-radius: 20px;
+  border: 1px solid var(--edge);
+  background: var(--surface);
+}
+
+.monitor-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--sky);
+}
+
+.monitor-card-head h2 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.monitor-value {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.monitor-card small {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.monitor-disk-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: 20px;
+  border: 1px solid var(--edge);
+  background: var(--surface);
+}
+
+.monitor-disk-list li {
+  display: grid;
+  grid-template-columns: minmax(100px, 1fr) repeat(4, minmax(120px, auto));
+  gap: 8px 16px;
+  align-items: center;
+  padding: 14px 18px;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.monitor-disk-list li + li {
+  border-top: 1px solid var(--edge);
+}
+
+.monitor-disk-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--sky);
+}
+
+@media (max-width: 780px) {
+  .monitor-disk-list li {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .monitor-disk-name {
+    grid-column: 1 / -1;
+  }
+}
