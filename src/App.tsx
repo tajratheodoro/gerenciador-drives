@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import Disks from './Disks'
 import Apps from './Apps'
+import Cleanup from './Cleanup'
 
 const tabs = [
   { name: 'Discos', icon: HardDrive },
@@ -133,6 +134,8 @@ export default function App() {
               <Disks onProgress={setProgress} selected={selected} onSelect={select}/>
             ) : index === 1 ? (
               <Apps active={active===1} selected={selected} onSelect={select}/>
+            ) : index === 2 ? (
+              <Cleanup />
             ) : (
               <div className="placeholder">
                 <h1>{name}</h1>

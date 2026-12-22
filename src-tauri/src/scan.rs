@@ -36,7 +36,7 @@ const EXCLUDED: u32 = FILE_ATTRIBUTE_REPARSE_POINT
     | FILE_ATTRIBUTE_RECALL_ON_OPEN
     | FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS;
 
-fn inspect(path: &Path) -> io::Result<(File, Entry)> {
+pub(crate) fn inspect(path: &Path) -> io::Result<(File, Entry)> {
     let file = OpenOptions::new()
         .access_mode(FILE_READ_ATTRIBUTES)
         .share_mode(FILE_SHARE_READ | FILE_SHARE_WRITE)

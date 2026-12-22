@@ -17,7 +17,9 @@ it('abre em Discos e permite selecionar outra aba pelo nome', () => {
   fireEvent.click(screen.getByRole('tab', { name: 'Limpeza' }))
   expect(screen.getByRole('heading', { name: 'Limpeza' })).toBeVisible()
   const panel = screen.getByRole('tabpanel', { name: 'Limpeza' })
-  expect(within(panel).getByText(/em desenvolvimento/i)).toBeVisible()
+  expect(
+    within(panel).getByRole('button', { name: 'Verificação rápida' }),
+  ).toBeVisible()
   expect(screen.queryByRole('heading', { name: 'Discos' })).toBeNull()
 })
 

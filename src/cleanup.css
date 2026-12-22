@@ -1,0 +1,125 @@
+.cleanup-intro {
+  margin: 10px 0 18px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+  max-width: 72ch;
+}
+
+.cleanup-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 40px 24px;
+  border-radius: 20px;
+  border: 1px dashed var(--edge);
+  background: var(--surface);
+  color: var(--muted);
+  text-align: center;
+}
+
+.cleanup-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  margin-bottom: 18px;
+  border-radius: 16px;
+  background: var(--wash);
+  color: var(--sky);
+}
+
+.cleanup-section + .cleanup-section {
+  margin-top: 24px;
+}
+
+.cleanup-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.cleanup-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+}
+
+.cleanup-list li + li {
+  border-top: 1px solid var(--edge);
+}
+
+.cleanup-check,
+.cleanup-uncertain {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 8px 14px;
+  align-items: start;
+  padding: 14px 18px;
+}
+
+.cleanup-uncertain {
+  grid-template-columns: 1fr auto;
+}
+
+.cleanup-check {
+  cursor: pointer;
+}
+
+.cleanup-check input[type='checkbox'] {
+  margin-top: 4px;
+  width: 17px;
+  height: 17px;
+  accent-color: var(--accent);
+}
+
+.cleanup-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cleanup-path {
+  color: var(--sky);
+  font-size: 13px;
+}
+
+.cleanup-body small {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.cleanup-size {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .cleanup-check,
+  .cleanup-uncertain {
+    grid-template-columns: auto 1fr;
+    padding: 12px 14px;
+  }
+
+  .cleanup-uncertain {
+    grid-template-columns: 1fr;
+  }
+
+  .cleanup-size {
+    grid-column: 2;
+  }
+
+  .cleanup-uncertain .cleanup-size {
+    grid-column: 1;
+  }
+}
