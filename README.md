@@ -2,7 +2,7 @@
 
 Projeto de código aberto para explorar discos do Windows, localizar programas e jogos, revisar caches, transferir arquivos com backup e acompanhar o hardware.
 
-**Fase atual** — A arquitetura usa Tauri, React e Rust. A [especificação da primeira versão](docs/superpowers/specs/2026-12-21-gerenciador-drives-design.md) aguarda aprovação. Ainda não há aplicativo executável ou instalador disponível.
+**Fase atual** — [Especificação aprovada](docs/superpowers/specs/2026-12-21-gerenciador-drives-design.md). O [plano da v1](docs/superpowers/plans/2026-12-21-v1.md) acompanha as entregas, testes e pendências. A primeira etapa é a janela em Tauri 2, React, TypeScript e Rust. Ainda não há instalador disponível.
 
 ## Recursos previstos
 
@@ -13,4 +13,4 @@ Projeto de código aberto para explorar discos do Windows, localizar programas e
 
 ## Distribuição prevista
 
-O instalador para Windows será disponibilizado em formato `.exe` nas [versões do projeto](https://github.com/tajratheodoro/gerenciador-drives/releases). A escolha da licença está em revisão.
+O instalador para Windows será disponibilizado em formato `.exe` nas [versões do projeto](https://github.com/tajratheodoro/gerenciador-drives/releases). O código próprio usa a [licença MIT](LICENSE).

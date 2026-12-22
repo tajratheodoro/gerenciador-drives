@@ -1,0 +1,45 @@
+# Dependências e artefatos de compilação. Manter os arquivos de lock no Git.
+node_modules/
+dist/
+target/
+src-tauri/gen/
+.vite/
+*.tsbuildinfo
+*.exe
+*.msi
+*.pdb
+*.exe.sig
+
+# Testes e diagnóstico
+coverage/
+playwright-report/
+test-results/
+*.log
+*.dmp
+
+# Preferências locais e segredos
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+.idea/
+.vscode/
+.vs/
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Dados locais, inventários e cópias de segurança
+/backups/
+/runtime-data/
+/inventories/
+/transfer-journals/
+*.sqlite*
+*.db
+*.db-shm
+*.db-wal

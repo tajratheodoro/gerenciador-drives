@@ -1,6 +1,6 @@
 # Gerenciador de Drives — desenho da versão 1
 
-**Estado** — Em revisão. A escolha de Tauri, React e Rust está confirmada. As decisões de escopo, distribuição e segurança abaixo são propostas para aprovação.
+**Estado** — Especificação aprovada pelo responsável do projeto. O [plano de desenvolvimento](../plans/2026-12-21-v1.md) acompanha a execução.
 
 ## Objetivo
 
@@ -10,7 +10,7 @@ Permitir que uma pessoa descubra o que ocupa cada disco do computador, recupere 
 
 O responsável pelo projeto escolheu Tauri com React e Rust pela liberdade de composição da interface e pelo controle das operações locais. Electron com React facilitaria compartilhar código JavaScript, com o custo de distribuir o navegador. C# com WinUI 3 ofereceria controles nativos, com trabalho adicional para adaptar as referências em React.
 
-Proponho Tauri 2, React com TypeScript e Rust estável. Alvo inicial de distribuição em Windows 10 22H2 e Windows 11 x64. Validar ambos antes de anunciar compatibilidade. Licença MIT proposta para código próprio, sujeita à aprovação. Conferir licenças de bibliotecas, ícones e fontes antes da inclusão. Usar as referências como inspiração visual.
+Tauri 2, React com TypeScript e Rust estável. Alvo inicial de distribuição em Windows 10 22H2 e Windows 11 x64. Validar ambos antes de anunciar compatibilidade. Licença MIT para código próprio. Conferir licenças de bibliotecas, ícones e fontes antes da inclusão. Usar as referências como inspiração visual.
 
 ## Experiência
 
