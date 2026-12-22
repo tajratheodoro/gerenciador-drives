@@ -73,3 +73,72 @@ it('mostra erro quando validação do backup é recusada', async () => {
   )
   expect(await screen.findByRole('alert')).toHaveTextContent(/sobrepor/)
 })
+
+it('executa cópia verificada, confirma retirada dos originais e restaura backup', async () => {
+  const verified = {
+    id: 'tr-99',
+    source: 'C:\\Fotos',
+    target: 'D:\\Fotos',
+    backup: 'E:\\Backup\\tr-99',
+    stage: 'backup_verified',
+    totalBytes: 2048,
+    fileCount: 1,
+    createdSecs: 200,
+    warnings: [],
+  }
+  const copied = { ...verified, stage: 'copied_verified' }
+  const recycled = { ...verified, stage: 'originals_recycled' }
+
+  vi.mocked(invoke)
+    .mockResolvedValueOnce([verified]) // list_transfers inicial
+    .mockResolvedValueOnce({
+      processed: 1,
+      skipped: 0,
+      bytes: 2048,
+      stage: 'copied_verified',
+      errors: [],
+    })
+    .mockResolvedValueOnce([copied]) // refresh após cópia
+    .mockResolvedValueOnce({
+      processed: 1,
+      skipped: 0,
+      bytes: 2048,
+      stage: 'originals_recycled',
+      errors: [],
+    })
+    .mockResolvedValueOnce([recycled]) // refresh após retirada
+    .mockResolvedValueOnce('sel-restore')
+    .mockResolvedValueOnce({
+      processed: 1,
+      skipped: 0,
+      bytes: 2048,
+      stage: 'restored',
+      errors: [],
+    })
+
+  render(<Transfers />)
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Copiar e verificar destino' }),
+  )
+  expect(await screen.findByText(/Cópia verificada concluída/)).toBeVisible()
+
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Enviar originais à Lixeira' }),
+  )
+  expect(
+    screen.getByRole('region', { name: 'Confirmar retirada dos originais' }),
+  ).toBeVisible()
+  fireEvent.click(screen.getByRole('button', { name: 'Confirmar retirada' }))
+  expect(await screen.findByText(/1 original enviado à Lixeira/)).toBeVisible()
+
+  fireEvent.change(
+    screen.getByLabelText('Pasta vazia para restaurar tr-99'),
+    { target: { value: 'F:\\Restaurado' } },
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Restaurar' }))
+  expect(await screen.findByText(/Backup restaurado/)).toBeVisible()
+  expect(invoke).toHaveBeenLastCalledWith('restore', {
+    id: 'tr-99',
+    folderId: 'sel-restore',
+  })
+})

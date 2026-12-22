@@ -12,7 +12,7 @@ use std::{
 use tauri::Manager;
 
 #[derive(Default)]
-pub(crate) struct MutationLock(Mutex<()>);
+pub(crate) struct MutationLock(pub(crate) Mutex<()>);
 
 #[derive(Debug, Default, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -77,7 +77,7 @@ fn recycle_batch(
 }
 
 // Nunca recorre à exclusão permanente: apenas FO_DELETE com FOF_ALLOWUNDO.
-fn send_to_recycle_bin(path: &Path) -> Result<(), String> {
+pub(crate) fn send_to_recycle_bin(path: &Path) -> Result<(), String> {
     use windows_sys::Win32::UI::Shell::{
         SHFileOperationW, FOF_ALLOWUNDO, FOF_NOCONFIRMATION, FOF_NOERRORUI, FOF_SILENT, FO_DELETE,
         SHFILEOPSTRUCTW,

@@ -4,6 +4,7 @@ mod cleanup;
 mod jobs;
 mod recycle;
 mod scan;
+mod transfer;
 mod uninstall;
 mod volumes;
 
@@ -29,6 +30,9 @@ pub fn run() {
             backup::register_transfer_path,
             backup::prepare_transfer,
             backup::list_transfers,
+            transfer::copy_verified,
+            transfer::recycle_originals,
+            transfer::restore,
             uninstall::uninstall,
             cleanup::preview_cleanup,
             recycle::recycle_selected,

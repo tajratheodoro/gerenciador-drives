@@ -169,7 +169,7 @@ pub(crate) fn sha256_file(path: &Path) -> io::Result<String> {
     Ok(hasher.finalize_hex())
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct ManifestFile {
     pub relative_path: String,
@@ -178,7 +178,7 @@ pub(crate) struct ManifestFile {
     pub sha256: String,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Manifest {
     pub id: String,
@@ -388,6 +388,31 @@ pub(crate) fn copy_no_overwrite(src: &Path, dst: &Path) -> io::Result<()> {
     writer.flush()
 }
 
+pub(crate) fn persist_manifest(manifest: &Manifest, dir: &Path) -> Result<(), String> {
+    fs::create_dir_all(dir).map_err(|_| "Não foi possível preparar o diário local.".to_owned())?;
+    let file = dir.join(format!("{}.json", manifest.id));
+    let data = serde_json::to_vec_pretty(manifest)
+        .map_err(|_| "Falha ao serializar manifesto.".to_owned())?;
+    fs::write(&file, data).map_err(|_| "Falha ao persistir manifesto.".to_owned())
+}
+
+pub(crate) fn load_persisted_manifests(dir: &Path) -> Vec<Manifest> {
+    let Ok(entries) = fs::read_dir(dir) else {
+        return Vec::new();
+    };
+    entries
+        .flatten()
+        .filter_map(|entry| {
+            let path = entry.path();
+            if path.extension().and_then(|e| e.to_str()) != Some("json") {
+                return None;
+            }
+            let data = fs::read(path).ok()?;
+            serde_json::from_slice(&data).ok()
+        })
+        .collect()
+}
+
 pub(crate) fn prepare_transfer_with_space(
     journal_id: String,
     source: &Path,
@@ -494,12 +519,7 @@ pub(crate) fn prepare_transfer_with_space(
     };
 
     if let Some(dir) = manifest_dir {
-        fs::create_dir_all(dir)
-            .map_err(|_| "Não foi possível preparar o diário local.".to_owned())?;
-        let file = dir.join(format!("{}.json", manifest.id));
-        let data = serde_json::to_vec_pretty(&manifest)
-            .map_err(|_| "Falha ao serializar manifesto.".to_owned())?;
-        fs::write(&file, data).map_err(|_| "Falha ao persistir manifesto de backup.".to_owned())?;
+        persist_manifest(&manifest, dir)?;
     }
 
     Ok(manifest)
@@ -586,14 +606,18 @@ pub(crate) async fn prepare_transfer(
 }
 
 #[tauri::command]
-pub(crate) fn list_transfers(state: State<'_, TransferState>) -> Result<Vec<Manifest>, String> {
-    let mut items: Vec<Manifest> = state
+pub(crate) fn list_transfers(app: tauri::AppHandle) -> Result<Vec<Manifest>, String> {
+    let state = app.state::<TransferState>();
+    let mut map = state
         .manifests
         .lock()
-        .map_err(|_| "Não foi possível listar transferências.".to_owned())?
-        .values()
-        .cloned()
-        .collect();
+        .map_err(|_| "Não foi possível listar transferências.".to_owned())?;
+    if let Ok(dir) = app.path().app_local_data_dir() {
+        for manifest in load_persisted_manifests(&dir.join("transfers")) {
+            map.entry(manifest.id.clone()).or_insert(manifest);
+        }
+    }
+    let mut items: Vec<Manifest> = map.values().cloned().collect();
     items.sort_by(|a, b| b.created_secs.cmp(&a.created_secs));
     Ok(items)
 }

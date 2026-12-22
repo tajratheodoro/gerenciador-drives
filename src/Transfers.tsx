@@ -1,6 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { invoke } from '@tauri-apps/api/core'
-import { AlertTriangle, CheckCircle2, ShieldCheck } from 'lucide-react'
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Copy,
+  RotateCcw,
+  ShieldCheck,
+  Trash2,
+} from 'lucide-react'
 import { size } from './size'
 import './transfers.css'
 
@@ -16,10 +23,19 @@ export type TransferManifest = {
   warnings: string[]
 }
 
+type TransferReport = {
+  processed: number
+  skipped: number
+  bytes: number
+  stage: string
+  errors: string[]
+}
+
 const stageLabels: Record<string, string> = {
   backup_verified: 'Backup verificado',
   copied_verified: 'Cópia verificada',
   originals_recycled: 'Originais na Lixeira',
+  originals_partial: 'Retirada parcial (originais preservados)',
   restored: 'Restaurado',
 }
 
@@ -27,6 +43,8 @@ export default function Transfers() {
   const [source, setSource] = useState('')
   const [target, setTarget] = useState('')
   const [backup, setBackup] = useState('')
+  const [restoreFolder, setRestoreFolder] = useState<Record<string, string>>({})
+  const [confirmRecycle, setConfirmRecycle] = useState<string>()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [status, setStatus] = useState('')
@@ -73,6 +91,80 @@ export default function Transfers() {
         typeof reason === 'string'
           ? reason
           : 'Não foi possível preparar o backup verificado.',
+      )
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function runCopy(id: string) {
+    if (busy) return
+    setBusy(true)
+    setError('')
+    setStatus('')
+    try {
+      const report = await invoke<TransferReport>('copy_verified', { id })
+      setStatus(
+        `Cópia verificada concluída: ${report.processed} ${report.processed === 1 ? 'arquivo publicado' : 'arquivos publicados'} (${size(report.bytes)}).`,
+      )
+      await refresh()
+    } catch (reason) {
+      setError(
+        typeof reason === 'string'
+          ? reason
+          : 'Não foi possível concluir a cópia verificada.',
+      )
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function runRecycleOriginals(id: string) {
+    if (busy) return
+    setBusy(true)
+    setError('')
+    setStatus('')
+    try {
+      const report = await invoke<TransferReport>('recycle_originals', { id })
+      setConfirmRecycle(undefined)
+      const detail =
+        report.skipped > 0
+          ? `${report.processed} enviados à Lixeira, ${report.skipped} ignorados (originais preservados).`
+          : `${report.processed} ${report.processed === 1 ? 'original enviado' : 'originais enviados'} à Lixeira.`
+      setStatus(detail)
+      if (report.errors.length > 0) {
+        setError(report.errors.join(' '))
+      }
+      await refresh()
+    } catch (reason) {
+      setConfirmRecycle(undefined)
+      setError(
+        typeof reason === 'string'
+          ? reason
+          : 'Não foi possível enviar os originais à Lixeira.',
+      )
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function runRestore(id: string) {
+    const path = (restoreFolder[id] ?? '').trim()
+    if (busy || !path) return
+    setBusy(true)
+    setError('')
+    setStatus('')
+    try {
+      const folderId = await invoke<string>('register_transfer_path', { path })
+      const report = await invoke<TransferReport>('restore', { id, folderId })
+      setStatus(
+        `Backup restaurado: ${report.processed} ${report.processed === 1 ? 'arquivo conferido' : 'arquivos conferidos'} (${size(report.bytes)}).`,
+      )
+    } catch (reason) {
+      setError(
+        typeof reason === 'string'
+          ? reason
+          : 'Não foi possível restaurar o backup.',
       )
     } finally {
       setBusy(false)
@@ -127,7 +219,7 @@ export default function Transfers() {
             disabled={busy || !source.trim() || !target.trim() || !backup.trim()}
           >
             <ShieldCheck size={16} aria-hidden="true" />
-            {busy ? 'Verificando backup…' : 'Preparar backup verificado'}
+            {busy ? 'Processando…' : 'Preparar backup verificado'}
           </button>
         </div>
       </form>
@@ -173,6 +265,80 @@ export default function Transfers() {
                     <span>{warning}</span>
                   </div>
                 ))}
+
+                <div className="transfers-item-actions">
+                  {item.stage === 'backup_verified' && (
+                    <button
+                      className="refresh"
+                      disabled={busy}
+                      onClick={() => runCopy(item.id)}
+                    >
+                      <Copy size={15} aria-hidden="true" />
+                      Copiar e verificar destino
+                    </button>
+                  )}
+                  {item.stage === 'copied_verified' && (
+                    <button
+                      className="refresh"
+                      disabled={busy}
+                      onClick={() => setConfirmRecycle(item.id)}
+                    >
+                      <Trash2 size={15} aria-hidden="true" />
+                      Enviar originais à Lixeira
+                    </button>
+                  )}
+                </div>
+
+                {confirmRecycle === item.id && (
+                  <div
+                    className="transfers-confirm"
+                    role="region"
+                    aria-label="Confirmar retirada dos originais"
+                  >
+                    <p>
+                      Os arquivos serão conferidos novamente contra o manifesto e enviados individualmente à Lixeira. O backup será mantido.
+                    </p>
+                    <div className="transfers-item-actions">
+                      <button
+                        className="refresh"
+                        disabled={busy}
+                        onClick={() => setConfirmRecycle(undefined)}
+                      >
+                        Cancelar
+                      </button>
+                      <button
+                        className="transfers-submit"
+                        disabled={busy}
+                        onClick={() => runRecycleOriginals(item.id)}
+                      >
+                        Confirmar retirada
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                <div className="transfers-restore">
+                  <input
+                    type="text"
+                    aria-label={`Pasta vazia para restaurar ${item.id}`}
+                    placeholder="Pasta vazia para restaurar backup"
+                    value={restoreFolder[item.id] ?? ''}
+                    onChange={(e) =>
+                      setRestoreFolder((prev) => ({
+                        ...prev,
+                        [item.id]: e.target.value,
+                      }))
+                    }
+                  />
+                  <button
+                    className="refresh"
+                    disabled={busy || !(restoreFolder[item.id] ?? '').trim()}
+                    onClick={() => runRestore(item.id)}
+                  >
+                    <RotateCcw size={15} aria-hidden="true" />
+                    Restaurar
+                  </button>
+                </div>
               </li>
             ))}
           </ul>
