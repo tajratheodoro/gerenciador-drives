@@ -87,6 +87,14 @@ pub(crate) fn identity(path: &Path) -> io::Result<(u64, u64)> {
     Ok(inspect(path)?.1.identity)
 }
 
+pub(crate) fn guard_folder(path: &Path) -> io::Result<File> {
+    let (file, entry) = inspect(path)?;
+    if !entry.folder {
+        return Err(io::Error::other("Pasta inválida."));
+    }
+    Ok(file)
+}
+
 struct Frame {
     index: usize,
     iter: ReadDir,

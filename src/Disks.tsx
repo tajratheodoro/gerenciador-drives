@@ -58,8 +58,12 @@ function Landscape() {
 
 export default function Disks({
   onProgress,
+  selected: controlled,
+  onSelect,
 }: {
   onProgress?: (message: string) => void
+  selected?: string
+  onSelect?: React.Dispatch<React.SetStateAction<string>>
 }) {
   const [job, setJob] = useState<{ id: string; mount: string }>()
   const [scanError, setScanError] = useState('')
@@ -104,7 +108,9 @@ export default function Disks({
     }
   }
   const [items, setItems] = useState<Volume[]>([])
-  const [selected, select] = useState('')
+  const [local, setLocal] = useState('')
+  const selected=controlled ?? local
+  const select=onSelect ?? setLocal
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [revision, refresh] = useState(0)
@@ -141,7 +147,7 @@ export default function Disks({
     return () => {
       active = false
     }
-  }, [revision])
+  }, [revision,select])
 
   const visible = items.filter((v) => !selected || selected === v.id)
   const available = visible.filter(readable)

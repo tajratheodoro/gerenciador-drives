@@ -9,6 +9,7 @@ import {
   Sun,
 } from 'lucide-react'
 import Disks from './Disks'
+import Apps from './Apps'
 
 const tabs = [
   { name: 'Discos', icon: HardDrive },
@@ -30,6 +31,7 @@ function readTheme() {
 
 export default function App() {
   const [active, setActive] = useState(0)
+  const [selected,select] = useState('')
   const [progress, setProgress] = useState('')
   const [theme, setTheme] = useState(readTheme)
   const themeLabel = theme === 'dark' ? 'Usar tema claro' : 'Usar tema escuro'
@@ -128,7 +130,9 @@ export default function App() {
             tabIndex={0}
           >
             {index === 0 ? (
-              <Disks onProgress={setProgress} />
+              <Disks onProgress={setProgress} selected={selected} onSelect={select}/>
+            ) : index === 1 ? (
+              <Apps active={active===1} selected={selected} onSelect={select}/>
             ) : (
               <div className="placeholder">
                 <h1>{name}</h1>

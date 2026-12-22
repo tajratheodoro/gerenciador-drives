@@ -2,9 +2,9 @@
 
 Projeto de código aberto para explorar discos do Windows, localizar programas e jogos, revisar caches, transferir arquivos com backup e acompanhar o hardware.
 
-**Prévia 0.2.0** — A aba Discos lista os volumes locais montados no Windows com rótulo, montagem, capacidade e espaço livre. O filtro por volume altera o resumo. Use Atualizar depois de conectar ou remover uma unidade. A consulta respeita as cotas do usuário e mostra unidades decimais (1 GB equivale a 1 bilhão de bytes).
+**Prévia 0.3.0** — A aba Discos lista os volumes locais montados no Windows com rótulo, montagem, capacidade e espaço livre. A aba Aplicativos inventaria programas do Registro (32 e 64 bits), jogos do Steam e pacotes AppX do usuário atual, compartilhando o filtro por volume. Use Atualizar depois de conectar ou remover uma unidade ou instalar um aplicativo. A consulta respeita as cotas do usuário e mostra unidades decimais (1 GB equivale a 1 bilhão de bytes).
 
-O painel funciona em modo de leitura. A preferência de tema fica no computador. As outras quatro abas estão em desenvolvimento. Consulte a [especificação aprovada](docs/superpowers/specs/2026-12-21-gerenciador-drives-design.md) e o [plano da v1](docs/superpowers/plans/2026-12-21-v1.md).
+O painel funciona em modo de leitura. A preferência de tema fica no computador. As outras três abas estão em desenvolvimento. Consulte a [especificação aprovada](docs/superpowers/specs/2026-12-21-gerenciador-drives-design.md) e o [plano da v1](docs/superpowers/plans/2026-12-21-v1.md).
 
 ## Analisar um volume
 
@@ -41,9 +41,15 @@ cargo test --manifest-path src-tauri/Cargo.toml
 
 O teste visual usa Microsoft Edge e dados sintéticos. Os testes nativos requerem uma unidade local acessível e uma pasta temporária que aceite vínculos físicos e junções. Para testar a seleção do plano da v1 no Explorador, use `cargo test --manifest-path src-tauri/Cargo.toml scan_reveal_plan -- --ignored`. Abrir a página do Vite em um navegador comum não concede acesso aos discos.
 
+## Consultar aplicativos
+
+1. Em **Aplicativos**, aguarde a leitura de Registro (HKCU/HKLM, 32 e 64 bits), Steam e pacotes AppX do usuário atual. Nenhum caminho pessoal ou inventário é enviado a servidores; duas gerações mínimas (`id` e `name`, sem caminhos ou ícones) ficam salvas localmente.
+2. Combine a busca por nome (ignora acentos e caixa), o filtro por **Volume** (compartilhado com **Discos**, incluindo **Volume desconhecido**) e o filtro por **Tipo** (Aplicativos ou Jogos).
+3. Para instalações com pasta única em volume identificado e sem tamanho informado, use **Medir pasta**. Apenas uma medição roda por vez e ela pode ser cancelada mesmo após filtrar a lista. O backend valida os ancestrais contra troca de pasta e ignora junções, pontos de redirecionamento e itens indisponíveis localmente.
+
 ## Recursos previstos
 
-- Inventário por volume, com ícones, localização e opções de desinstalação compatíveis com o Windows.
+- Desinstalação integrada com os fluxos oficiais compatíveis com o Windows.
 - Verificação rápida de temporários e caches, com revisão individual antes da limpeza.
 - Transferência de arquivos pessoais com backup verificado e recuperação após interrupções.
 - Monitor de CPU, GPU, RAM e discos, com temperaturas quando os sensores estiverem disponíveis.
