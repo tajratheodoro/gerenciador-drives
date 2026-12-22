@@ -12,6 +12,8 @@ type Props = {
 type Status = {
   state: 'running' | 'done' | 'cancelled' | 'failed'
   processed: number
+  elapsedSeconds: number
+  remainingSeconds: number | null
   allocated: number
   logical: number
   skipped: number
@@ -36,6 +38,15 @@ const labels = {
   cancelled: 'Análise cancelada',
 }
 const count = (n: number) => n.toLocaleString('pt-BR')
+function clock(seconds: number) {
+  return [
+    Math.floor(seconds / 3600),
+    Math.floor(seconds / 60) % 60,
+    seconds % 60,
+  ]
+    .map((value) => String(value).padStart(2, '0'))
+    .join(':')
+}
 
 export default function Explorer(props: Props) {
   return <Analysis key={props.job.id} {...props} />
@@ -48,10 +59,24 @@ function Analysis({ job: { id, mount }, onClose, onProgress }: Props) {
   const [cancelling, setCancelling] = useState(false)
   const state = status?.state ?? 'running'
   const running = state === 'running'
+  const elapsed = clock(status?.elapsedSeconds ?? 0)
+  const remaining =
+    status?.remainingSeconds == null
+      ? 'Calculando…'
+      : '≈ ' + clock(status.remainingSeconds)
   const message = running
     ? 'Analisando ' +
       mount +
-      (status ? ' · ' + count(status.processed) + ' itens' : '')
+      (status
+        ? ' · ' +
+          count(status.processed) +
+          ' itens · ' +
+          elapsed +
+          ' decorridos · ' +
+          (status.remainingSeconds == null
+            ? 'Calculando previsão…'
+            : remaining + ' restantes')
+        : '')
     : labels[state] + ' · ' + mount
   useEffect(() => {
     onProgress?.(message)
@@ -125,13 +150,28 @@ function Analysis({ job: { id, mount }, onClose, onProgress }: Props) {
               <dd>{count(status.processed)}</dd>
             </div>
             <div>
-              <dt>Espaço alocado</dt>
-              <dd>{state === 'done' ? size(status.allocated) : '—'}</dd>
+              <dt>Tempo decorrido</dt>
+              <dd>{elapsed}</dd>
             </div>
-            <div>
-              <dt>Tamanho lógico</dt>
-              <dd>{state === 'done' ? size(status.logical) : '—'}</dd>
-            </div>
+            {running ? (
+              <div title="Estimativa aproximada pelo espaço já contabilizado e ritmo médio. Pode variar de acordo com os arquivos.">
+                <dt>Tempo restante estimado</dt>
+                <dd>{remaining}</dd>
+              </div>
+            ) : (
+              state === 'done' && (
+                <>
+                  <div>
+                    <dt>Espaço alocado</dt>
+                    <dd>{state === 'done' ? size(status.allocated) : '—'}</dd>
+                  </div>
+                  <div>
+                    <dt>Tamanho lógico</dt>
+                    <dd>{state === 'done' ? size(status.logical) : '—'}</dd>
+                  </div>
+                </>
+              )
+            )}
           </dl>
           {status.skipped > 0 && (
             <p>

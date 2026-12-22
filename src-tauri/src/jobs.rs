@@ -10,6 +10,7 @@ use std::{
         Arc, Mutex,
     },
 };
+use std::{sync::OnceLock, time::Instant};
 use tauri::State;
 
 const STALE: &str = "O volume ou item mudou. Atualize os discos e analise novamente.";
@@ -26,7 +27,10 @@ struct Job {
     volume: String,
     mount: String,
     cancel: AtomicBool,
-    progress: AtomicU64,
+    progress: scan::Progress,
+    used: u64,
+    started: Instant,
+    finished: OnceLock<Instant>,
     result: Mutex<Outcome>,
 }
 
@@ -77,12 +81,13 @@ impl Job {
     }
 }
 
-fn checked_mount(volume_id: &str, expected: &str) -> Result<String, String> {
-    let mount = resolve(volume_id)?;
-    if mount != expected {
-        return Err(STALE.into());
-    }
-    Ok(mount)
+fn checked_mount(volume_id: &str, expected: &str) -> Result<(String, u64), String> {
+    let v = volumes::list_volumes()?
+        .into_iter()
+        .find(|v| v.id == volume_id && v.mount == expected)
+        .ok_or(STALE)?;
+    let total = v.total.filter(|t| *t > 0).ok_or(STALE)?;
+    Ok((v.mount, total.saturating_sub(v.free.ok_or(STALE)?)))
 }
 
 #[tauri::command]
@@ -92,7 +97,7 @@ pub(crate) async fn start_scan(
     jobs: State<'_, Jobs>,
 ) -> Result<String, String> {
     // Nunca aceitar um caminho enviado pela interface como raiz de leitura.
-    let (volume, mount) = tauri::async_runtime::spawn_blocking(move || {
+    let (volume, (mount, used)) = tauri::async_runtime::spawn_blocking(move || {
         checked_mount(&volume_id, &expected_mount).map(|mount| (volume_id, mount))
     })
     .await
@@ -116,7 +121,10 @@ pub(crate) async fn start_scan(
         volume,
         mount,
         cancel: AtomicBool::new(false),
-        progress: AtomicU64::new(0),
+        progress: scan::Progress::default(),
+        used,
+        started: Instant::now(),
+        finished: OnceLock::new(),
         result: Mutex::new(Outcome::Running),
     });
     *current = Some(job.clone());
@@ -124,6 +132,7 @@ pub(crate) async fn start_scan(
         let worker = job.clone();
         let result = tauri::async_runtime::spawn_blocking(move || worker.run()).await;
         if let Ok(mut outcome) = job.result.lock() {
+            let _ = job.finished.set(Instant::now());
             *outcome = if job.cancel.load(Ordering::Relaxed) {
                 Outcome::Cancelled
             } else {
@@ -158,7 +167,10 @@ pub(crate) async fn close_scan(id: String, jobs: State<'_, Jobs>) -> Result<(), 
 }
 
 #[derive(Serialize, Default)]
+#[serde(rename_all = "camelCase")]
 pub(crate) struct Status {
+    elapsed_seconds: u64,
+    remaining_seconds: Option<u64>,
     state: &'static str,
     processed: u64,
     allocated: u64,
@@ -168,16 +180,42 @@ pub(crate) struct Status {
     error: Option<String>,
 }
 
+// O número total de entradas é desconhecido. Projetar pelo espaço contabilizado
+// evita uma segunda varredura. Não exibir previsões extremas ou sem amostra útil.
+fn estimate(elapsed: u64, items: u64, allocated: u64, used: u64) -> Option<u64> {
+    if elapsed < 3 || items < 100 || allocated == 0 || allocated >= used {
+        return None;
+    }
+    let seconds =
+        (u128::from(used - allocated) * u128::from(elapsed)).div_ceil(u128::from(allocated));
+    (seconds <= 7 * 24 * 3600).then_some(seconds as u64)
+}
+
 #[tauri::command]
 pub(crate) fn scan_status(id: String, jobs: State<'_, Jobs>) -> Result<Status, String> {
     let job = jobs.find(&id)?;
     let result = job.result.lock().map_err(|_| FAILED)?;
     let mut status = Status {
-        processed: job.progress.load(Ordering::Relaxed),
+        processed: job.progress.items.load(Ordering::Relaxed),
+        elapsed_seconds: job
+            .finished
+            .get()
+            .copied()
+            .unwrap_or_else(Instant::now)
+            .duration_since(job.started)
+            .as_secs(),
         ..Default::default()
     };
     status.state = match &*result {
-        Outcome::Running => "running",
+        Outcome::Running => {
+            status.remaining_seconds = estimate(
+                status.elapsed_seconds,
+                status.processed,
+                job.progress.allocated.load(Ordering::Relaxed),
+                job.used,
+            );
+            "running"
+        }
         Outcome::Cancelled => "cancelled",
         Outcome::Failed(message) => {
             status.error = Some(message.clone());
@@ -374,13 +412,21 @@ mod tests {
     use super::*;
 
     #[test]
+    fn estimate_requires_sample_and_remaining_bytes() {
+        assert_eq!(estimate(2, 500, 200, 1000), None);
+        assert_eq!(estimate(5, 500, 0, 1000), None);
+        assert_eq!(estimate(10, 500, 250, 1000), Some(30));
+        assert_eq!(estimate(10, 500, 1000, 1000), None);
+    }
+
+    #[test]
     #[ignore = "Abre o Explorador do Windows e seleciona o plano da v1"]
     fn scan_reveal_plan() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
         let report = scan::scan(
             &root.join("docs"),
             &AtomicBool::new(false),
-            &AtomicU64::new(0),
+            &scan::Progress::default(),
         )
         .unwrap();
         let index = report
@@ -421,7 +467,8 @@ mod tests {
         for n in 0..51 {
             std::fs::write(root.join(format!("item-{n}")), vec![0; 8192 + n * 4096]).unwrap();
         }
-        let report = scan::scan(&root, &AtomicBool::new(false), &AtomicU64::new(0)).unwrap();
+        let report =
+            scan::scan(&root, &AtomicBool::new(false), &scan::Progress::default()).unwrap();
         let mount = root.to_str().unwrap();
         let largest = page(&report, mount, 0, true, 0).unwrap();
         assert_eq!(largest.items.len(), 50);

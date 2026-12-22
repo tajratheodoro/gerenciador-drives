@@ -50,6 +50,8 @@ test('mantém progresso entre abas, cancela e abre uma nova análise', async ({
             return {
               state: starts > 1 ? 'done' : cancelled ? 'cancelled' : 'running',
               processed: 74312,
+              elapsedSeconds: 65,
+              remainingSeconds: 105,
               skipped: 0,
               duplicates: 0,
               allocated: 218e9,

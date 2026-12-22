@@ -9,9 +9,10 @@ O painel funciona em modo de leitura. A preferência de tema fica no computador.
 ## Analisar um volume
 
 1. Em **Discos**, clique em **Analisar** no volume desejado. A leitura começa sob demanda. Você pode trocar de aba, acompanhar o número de itens processados e cancelar a operação.
-2. Em **Por pasta**, clique no nome de uma pasta para explorar seu conteúdo. Use o caminho acima da lista para voltar. Os resultados vêm em páginas de 50 itens, em ordem decrescente de espaço alocado. As barras comparam cada item com o maior da página.
-3. Em **Maiores arquivos**, consulte até 50 arquivos de todo o volume. O ícone de pasta à direita seleciona o item no Explorador sem executá-lo. Se a identidade mudar, refaça a análise.
-4. Use **Fechar** para descartar o relatório da memória antes de analisar outro volume.
+2. Confira o tempo decorrido e o tempo restante estimado. A previsão usa o espaço ocupado no início da análise e o ritmo médio de contabilização dos arquivos. Ela varia com o tamanho dos arquivos e com as permissões. Enquanto não houver uma amostra útil, o painel mostra **Calculando…**.
+3. Em **Por pasta**, clique no nome de uma pasta para explorar seu conteúdo. Use o caminho acima da lista para voltar. Os resultados vêm em páginas de 50 itens, em ordem decrescente de espaço alocado. As barras comparam cada item com o maior da página.
+4. Em **Maiores arquivos**, consulte até 50 arquivos de todo o volume. O ícone de pasta à direita seleciona o item no Explorador sem executá-lo. Se a identidade mudar, refaça a análise.
+5. Use **Fechar** para descartar o relatório da memória antes de analisar outro volume.
 
 O tamanho lógico soma os bytes dos arquivos. O espaço alocado reflete a alocação informada pelo sistema de arquivos. A análise ignora junções, pontos de redirecionamento e itens indisponíveis localmente. Arquivos com vários vínculos físicos contam uma vez, na primeira pasta encontrada. O aviso de acesso parcial indica itens ignorados ou inacessíveis. Os totais podem diferir do uso do volume por permissões, dados do sistema ou alterações durante a leitura.
 

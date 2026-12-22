@@ -6,7 +6,7 @@ pub struct Volume {
     label: String,
     pub(crate) mount: String,
     pub(crate) total: Option<u64>,
-    free: Option<u64>,
+    pub(crate) free: Option<u64>,
 }
 
 // O Windows retorna uma MULTI_SZ. Uma letra tem prioridade sobre pastas.

@@ -94,10 +94,16 @@ struct Frame {
     _guard: File,
 }
 
+#[derive(Default)]
+pub(crate) struct Progress {
+    pub items: AtomicU64,
+    pub allocated: AtomicU64,
+}
+
 pub(crate) fn scan(
     root: &Path,
     cancel: &AtomicBool,
-    progress: &AtomicU64,
+    progress: &Progress,
 ) -> Result<Report, String> {
     let check = || {
         if cancel.load(Ordering::Relaxed) {
@@ -136,7 +142,7 @@ pub(crate) fn scan(
             }
             continue;
         };
-        progress.fetch_add(1, Ordering::Relaxed);
+        progress.items.fetch_add(1, Ordering::Relaxed);
         let Ok(item) = item else {
             skipped += 1;
             continue;
@@ -177,6 +183,9 @@ pub(crate) fn scan(
             }
         } else {
             entries[parent].allocated += entry.allocated;
+            progress
+                .allocated
+                .fetch_add(entry.allocated, Ordering::Relaxed);
             entries[parent].logical += entry.logical;
             top.push(Reverse((entry.allocated, index)));
             if top.len() > 50 {
@@ -225,9 +234,10 @@ mod tests {
             fs::write(dir.join(i.to_string()), vec![1; 4096 * i]).unwrap();
         }
         fs::write(root.join("vazio"), []).unwrap();
-        let progress = AtomicU64::new(0);
+        let progress = Progress::default();
         let report = scan(&root, &AtomicBool::new(false), &progress).unwrap();
-        assert_eq!(progress.load(Ordering::Relaxed), 55);
+        assert_eq!(progress.items.load(Ordering::Relaxed), 55);
+        assert_eq!(progress.allocated.load(Ordering::Relaxed), report.allocated);
         assert_eq!(report.logical, 4096 * 53 * 54 / 2);
         let entries = &report.entries;
         let folder = &entries[entries[0].children[0]];
@@ -255,8 +265,8 @@ mod tests {
         fs::create_dir(&dir).unwrap();
         let file = dir.join("dados");
         fs::write(&file, [1u8; 16384]).unwrap();
-        let progress = AtomicU64::new(0);
-        let run = || scan(&root, &AtomicBool::new(false), &progress).unwrap();
+        let progress = Progress::default();
+        let run = || scan(&root, &AtomicBool::new(false), &Progress::default()).unwrap();
         let single_file_allocated = run().allocated;
         assert!(single_file_allocated > 0);
         fs::hard_link(&file, root.join("link1")).unwrap();
