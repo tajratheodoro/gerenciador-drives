@@ -1,4 +1,5 @@
 mod apps;
+mod backup;
 mod cleanup;
 mod jobs;
 mod recycle;
@@ -16,6 +17,7 @@ async fn list_volumes() -> Result<Vec<volumes::Volume>, String> {
 pub fn run() {
     tauri::Builder::default()
         .manage(apps::InventoryLock::default())
+        .manage(backup::TransferState::default())
         .manage(cleanup::CleanupState::default())
         .manage(recycle::MutationLock::default())
         .manage(jobs::Jobs::default())
@@ -24,6 +26,9 @@ pub fn run() {
             apps::list_apps,
             apps::measure_app,
             apps::cancel_measure,
+            backup::register_transfer_path,
+            backup::prepare_transfer,
+            backup::list_transfers,
             uninstall::uninstall,
             cleanup::preview_cleanup,
             recycle::recycle_selected,

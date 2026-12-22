@@ -11,6 +11,7 @@ import {
 import Disks from './Disks'
 import Apps from './Apps'
 import Cleanup from './Cleanup'
+import Transfers from './Transfers'
 
 const tabs = [
   { name: 'Discos', icon: HardDrive },
@@ -136,6 +137,8 @@ export default function App() {
               <Apps active={active===1} selected={selected} onSelect={select}/>
             ) : index === 2 ? (
               <Cleanup />
+            ) : index === 3 ? (
+              <Transfers />
             ) : (
               <div className="placeholder">
                 <h1>{name}</h1>
