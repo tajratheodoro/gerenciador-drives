@@ -2,10 +2,10 @@ use serde::Serialize;
 
 #[derive(Debug, Serialize)]
 pub struct Volume {
-    id: String,
+    pub(crate) id: String,
     label: String,
-    mount: String,
-    total: Option<u64>,
+    pub(crate) mount: String,
+    pub(crate) total: Option<u64>,
     free: Option<u64>,
 }
 

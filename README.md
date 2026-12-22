@@ -2,9 +2,20 @@
 
 Projeto de código aberto para explorar discos do Windows, localizar programas e jogos, revisar caches, transferir arquivos com backup e acompanhar o hardware.
 
-**Prévia 0.1.0** — A janela Tauri lista os volumes locais montados no Windows. A aba Discos mostra rótulo, montagem, capacidade e espaço livre. O filtro por volume altera o resumo. Use Atualizar depois de conectar ou remover uma unidade. A consulta respeita as cotas do usuário e mostra unidades decimais (1 GB equivale a 1 bilhão de bytes).
+**Prévia 0.2.0** — A aba Discos lista os volumes locais montados no Windows com rótulo, montagem, capacidade e espaço livre. O filtro por volume altera o resumo. Use Atualizar depois de conectar ou remover uma unidade. A consulta respeita as cotas do usuário e mostra unidades decimais (1 GB equivale a 1 bilhão de bytes).
 
 O painel funciona em modo de leitura. A preferência de tema fica no computador. As outras quatro abas estão em desenvolvimento. Consulte a [especificação aprovada](docs/superpowers/specs/2026-12-21-gerenciador-drives-design.md) e o [plano da v1](docs/superpowers/plans/2026-12-21-v1.md).
+
+## Analisar um volume
+
+1. Em **Discos**, clique em **Analisar** no volume desejado. A leitura começa sob demanda. Você pode trocar de aba, acompanhar o número de itens processados e cancelar a operação.
+2. Em **Por pasta**, clique no nome de uma pasta para explorar seu conteúdo. Use o caminho acima da lista para voltar. Os resultados vêm em páginas de 50 itens, em ordem decrescente de espaço alocado. As barras comparam cada item com o maior da página.
+3. Em **Maiores arquivos**, consulte até 50 arquivos de todo o volume. O ícone de pasta à direita seleciona o item no Explorador sem executá-lo. Se a identidade mudar, refaça a análise.
+4. Use **Fechar** para descartar o relatório da memória antes de analisar outro volume.
+
+O tamanho lógico soma os bytes dos arquivos. O espaço alocado reflete a alocação informada pelo sistema de arquivos. A análise ignora junções, pontos de redirecionamento e itens indisponíveis localmente. Arquivos com vários vínculos físicos contam uma vez, na primeira pasta encontrada. O aviso de acesso parcial indica itens ignorados ou inacessíveis. Os totais podem diferir do uso do volume por permissões, dados do sistema ou alterações durante a leitura.
+
+A análise guarda metadados na memória enquanto o relatório está aberto. Volumes com muitos arquivos podem exigir bastante RAM. Nenhum inventário é enviado a servidores.
 
 ## Executar no Windows
 
@@ -27,7 +38,7 @@ cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
 cargo test --manifest-path src-tauri/Cargo.toml
 ```
 
-O teste visual usa Microsoft Edge e dados sintéticos. O teste nativo de enumeração requer uma unidade local acessível. Abrir a página do Vite em um navegador comum não concede acesso aos discos.
+O teste visual usa Microsoft Edge e dados sintéticos. Os testes nativos requerem uma unidade local acessível e uma pasta temporária que aceite vínculos físicos e junções. Para testar a seleção do plano da v1 no Explorador, use `cargo test --manifest-path src-tauri/Cargo.toml scan_reveal_plan -- --ignored`. Abrir a página do Vite em um navegador comum não concede acesso aos discos.
 
 ## Recursos previstos
 

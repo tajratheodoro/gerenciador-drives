@@ -30,6 +30,7 @@ function readTheme() {
 
 export default function App() {
   const [active, setActive] = useState(0)
+  const [progress, setProgress] = useState('')
   const [theme, setTheme] = useState(readTheme)
   const themeLabel = theme === 'dark' ? 'Usar tema claro' : 'Usar tema escuro'
   const ThemeIcon = theme === 'dark' ? Sun : Moon
@@ -105,6 +106,17 @@ export default function App() {
         </button>
       </header>
       <main className="app-main">
+        {active !== 0 && progress && (
+          <button
+            className="scan-banner"
+            onClick={() => {
+              setActive(0)
+              document.getElementById('tab-0')?.focus()
+            }}
+          >
+            <HardDrive size={18} /> {progress} · Ver análise
+          </button>
+        )}
         {tabs.map(({ name }, index) => (
           <section
             key={name}
@@ -116,7 +128,7 @@ export default function App() {
             tabIndex={0}
           >
             {index === 0 ? (
-              <Disks />
+              <Disks onProgress={setProgress} />
             ) : (
               <div className="placeholder">
                 <h1>{name}</h1>

@@ -1,6 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { invoke, isTauri } from '@tauri-apps/api/core'
-import { HardDrive, RefreshCw, ChevronDown, Layers3 } from 'lucide-react'
+import {
+  HardDrive,
+  RefreshCw,
+  ChevronDown,
+  Layers3,
+  ScanSearch,
+} from 'lucide-react'
+import Explorer from './Explorer'
+import { size } from './size'
 
 type Volume = {
   id: string
@@ -17,18 +25,6 @@ function readable(v: Volume): v is Volume & { total: number; free: number } {
     v.free !== null &&
     v.free >= 0 &&
     v.free <= v.total
-  )
-}
-
-function size(bytes: number) {
-  const units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB']
-  const index = Math.min(5, Math.floor(Math.log10(Math.max(1, bytes)) / 3))
-  return (
-    (bytes / 1000 ** index).toLocaleString('pt-BR', {
-      maximumFractionDigits: 2,
-    }) +
-    ' ' +
-    units[index]
   )
 }
 
@@ -60,7 +56,53 @@ function Landscape() {
   )
 }
 
-export default function Disks() {
+export default function Disks({
+  onProgress,
+}: {
+  onProgress?: (message: string) => void
+}) {
+  const [job, setJob] = useState<{ id: string; mount: string }>()
+  const [scanError, setScanError] = useState('')
+  const [starting, setStarting] = useState('')
+  const panel = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement | null>(null)
+  useEffect(() => {
+    if (job) {
+      panel.current?.focus({ preventScroll: true })
+      panel.current?.scrollIntoView?.({ block: 'start' })
+    } else {
+      trigger.current?.focus()
+    }
+  }, [job])
+
+  async function analyze(volume: Volume, button: HTMLButtonElement) {
+    trigger.current = button
+    setStarting(volume.id)
+    setScanError('')
+    try {
+      const id = await invoke<string>('start_scan', {
+        volumeId: volume.id,
+        expectedMount: volume.mount,
+      })
+      setJob({ id, mount: volume.mount })
+    } catch (reason) {
+      setScanError(String(reason))
+    } finally {
+      setStarting('')
+    }
+  }
+
+  async function close() {
+    if (!job) return
+    try {
+      await invoke('close_scan', { id: job.id })
+      setScanError('')
+      setJob(undefined)
+      onProgress?.('')
+    } catch (reason) {
+      setScanError(String(reason))
+    }
+  }
   const [items, setItems] = useState<Volume[]>([])
   const [selected, select] = useState('')
   const [loading, setLoading] = useState(true)
@@ -109,17 +151,28 @@ export default function Disks() {
     <>
       <div className="title-row">
         <h1>Discos</h1>
-        <div className="actions">
-          {updated && !error && <small>Atualizado às {updated}</small>}
-          <button
-            className="refresh"
-            disabled={loading}
-            onClick={() => refresh((n) => n + 1)}
-          >
-            <RefreshCw size={16} /> Atualizar
-          </button>
-        </div>
+        {!job && (
+          <div className="actions">
+            {updated && !error && <small>Atualizado às {updated}</small>}
+            <button
+              className="refresh"
+              disabled={loading || !!starting || !!job}
+              onClick={() => {
+                setScanError('')
+                refresh((n) => n + 1)
+              }}
+            >
+              <RefreshCw size={16} /> Atualizar
+            </button>
+          </div>
+        )}
       </div>
+      {scanError && <p role="alert">{scanError}</p>}
+      {job && (
+        <div tabIndex={-1} ref={panel} className="scan-panel">
+          <Explorer job={job} onClose={close} onProgress={onProgress} />
+        </div>
+      )}
       {error ? (
         <p role="alert">{error}</p>
       ) : loading ? (
@@ -127,7 +180,7 @@ export default function Disks() {
       ) : !items.length ? (
         <p role="status">Nenhum volume local encontrado.</p>
       ) : (
-        <>
+        <div hidden={!!job}>
           <div className="overview">
             <Landscape />
             <div className="eyebrow">
@@ -195,6 +248,15 @@ export default function Disks() {
                         <b>{size(v.free)} livres</b>
                         <span>de {size(v.total)}</span>
                       </div>
+                      <button
+                        className="analyze"
+                        disabled={!!starting}
+                        aria-label={'Analisar ' + v.mount}
+                        onClick={(event) => analyze(v, event.currentTarget)}
+                      >
+                        <ScanSearch size={17} />
+                        {starting === v.id ? 'Preparando…' : 'Analisar'}
+                      </button>
                     </>
                   ) : (
                     <p>Indisponível</p>
@@ -203,7 +265,7 @@ export default function Disks() {
               )
             })}
           </div>
-        </>
+        </div>
       )}
     </>
   )

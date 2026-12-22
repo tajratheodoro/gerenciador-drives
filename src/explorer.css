@@ -1,0 +1,118 @@
+.explorer {
+  margin-block: 20px;
+  overflow-wrap: anywhere;
+}
+.scan-complete {
+  color: var(--accent);
+  animation: fade 0.16s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scan-complete {
+    animation-duration: 0.08s;
+  }
+}
+.scan-meter {
+  height: 5px;
+  width: 100%;
+  margin-bottom: 6px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--line);
+}
+.scan-meter div {
+  height: 100%;
+  background: var(--accent);
+}
+.scan-tools,
+.scan-summary,
+.scan-trail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.scan-tools h2 {
+  margin-right: auto;
+}
+.explorer button {
+  max-width: 100%;
+  padding: 9px 12px;
+  border-radius: 20px;
+  font-size: 14px;
+}
+.explorer button[aria-pressed='true'] {
+  background: var(--wash);
+  color: var(--sky);
+}
+.explorer button:disabled {
+  cursor: default;
+}
+.scan-summary {
+  gap: 14px 36px;
+  padding-block: 16px;
+  border-block: 1px solid var(--edge);
+}
+.scan-summary dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+.scan-summary dd {
+  margin: 4px 0 0;
+  font-size: 21px;
+  font-weight: 750;
+}
+.scan-trail {
+  margin-top: 12px;
+  gap: 0;
+  color: var(--sky);
+}
+.scan-trail button + button:before {
+  content: '›';
+  color: var(--muted);
+}
+.scan-trail [aria-current] {
+  color: var(--fg);
+}
+.scan-list {
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.scan-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 22%) auto;
+  gap: 10px;
+  align-items: center;
+  padding-block: 10px;
+  border-top: 1px solid var(--edge);
+}
+.scan-list small {
+  display: block;
+  margin-top: 3px;
+}
+.scan-list strong {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-left: 12px;
+}
+.scan-list svg {
+  flex-shrink: 0;
+}
+.scan-list button {
+  color: var(--sky);
+  text-align: left;
+}
+@media (max-width: 600px) {
+  .scan-list li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px;
+  }
+  .scan-list li > button {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  .scan-list li > div:nth-child(2) {
+    padding-left: 12px;
+  }
+}
