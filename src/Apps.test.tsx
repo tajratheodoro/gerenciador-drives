@@ -199,3 +199,41 @@ it('informa falha de medição e permite tentar novamente', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent(/Acesso negado/)
   expect(screen.getByRole('button', { name: /Medir pasta/ })).toBeEnabled()
 })
+
+it('confirma nome e origem antes de iniciar desinstalação oficial', async () => {
+  vi.mocked(invoke)
+    .mockResolvedValueOnce({ ...inventory, entries: [inventory.entries[1]] })
+    .mockResolvedValueOnce({
+      launched: true,
+      mode: 'steam',
+      message: 'Solicitação iniciada no Steam para Corrida.',
+    })
+  render(<Apps active selected="" onSelect={vi.fn()} />)
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Desinstalar Corrida' }),
+  )
+  const region = screen.getByRole('region', { name: 'Confirmar desinstalação' })
+  expect(region).toHaveTextContent('Corrida')
+  expect(region).toHaveTextContent('Steam')
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Confirmar desinstalação' }),
+  )
+  expect(invoke).toHaveBeenLastCalledWith('uninstall', { appId: 'j' })
+  expect(
+    await screen.findByText(/Solicitação iniciada no Steam para Corrida/),
+  ).toBeVisible()
+})
+
+it('mostra erro ao tentar desinstalar pacote protegido', async () => {
+  vi.mocked(invoke)
+    .mockResolvedValueOnce({ ...inventory, entries: [inventory.entries[2]] })
+    .mockRejectedValueOnce('Este pacote é um componente protegido do Windows.')
+  render(<Apps active selected="" onSelect={vi.fn()} />)
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Desinstalar Notas' }),
+  )
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Confirmar desinstalação' }),
+  )
+  expect(await screen.findByRole('alert')).toHaveTextContent(/protegido/)
+})

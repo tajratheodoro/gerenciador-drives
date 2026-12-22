@@ -3,6 +3,7 @@ mod cleanup;
 mod jobs;
 mod recycle;
 mod scan;
+mod uninstall;
 mod volumes;
 
 #[tauri::command]
@@ -23,6 +24,7 @@ pub fn run() {
             apps::list_apps,
             apps::measure_app,
             apps::cancel_measure,
+            uninstall::uninstall,
             cleanup::preview_cleanup,
             recycle::recycle_selected,
             jobs::start_scan,

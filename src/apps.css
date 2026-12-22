@@ -146,3 +146,57 @@
   color: var(--sky);
   border-color: var(--line);
 }
+.app-uninstall-link {
+  margin-top: 6px;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12.5px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.app-uninstall-link:hover:not(:disabled) {
+  color: var(--sky);
+}
+.app-uninstall-link:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.app-uninstall-confirm,
+.app-uninstall-status {
+  margin-bottom: 14px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+}
+.app-uninstall-confirm {
+  border-color: var(--accent);
+}
+.app-uninstall-confirm p {
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.app-uninstall-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.app-uninstall-btn {
+  padding: 9px 15px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--accent);
+  color: #04202e;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.app-uninstall-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

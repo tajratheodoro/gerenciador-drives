@@ -35,6 +35,7 @@ type Props = {
   onSelect: (id: string) => void
 }
 type Measurement = { bytes: number; skipped: number }
+type LaunchStatus = { launched: boolean; mode: string; message: string }
 
 function FolderSize({ result }: { result: Measurement }) {
   const { bytes, skipped } = result
@@ -87,6 +88,35 @@ export default function Apps({ active, selected, onSelect }: Props) {
   const [measuring, setMeasuring] = useState<AppEntry>()
   const [cancelling, setCancelling] = useState(false)
   const [measureError, setMeasureError] = useState('')
+  const [confirmUninstall, setConfirmUninstall] = useState<AppEntry>()
+  const [uninstalling, setUninstalling] = useState(false)
+  const [uninstallStatus, setUninstallStatus] = useState<LaunchStatus>()
+  const [uninstallError, setUninstallError] = useState('')
+
+  async function runUninstall(entry: AppEntry) {
+    if (uninstalling) return
+    setUninstalling(true)
+    setUninstallError('')
+    setUninstallStatus(undefined)
+    try {
+      const status = await invoke<LaunchStatus>('uninstall', {
+        appId: entry.id,
+      })
+      setUninstallStatus(status)
+      setConfirmUninstall(undefined)
+    } catch (reason) {
+      setUninstallError(
+        entry.name +
+          ' · ' +
+          (typeof reason === 'string'
+            ? reason
+            : 'Não foi possível iniciar a desinstalação.'),
+      )
+      setConfirmUninstall(undefined)
+    } finally {
+      setUninstalling(false)
+    }
+  }
 
   async function measure(entry: AppEntry) {
     if (measuring) return
@@ -161,6 +191,9 @@ export default function Apps({ active, selected, onSelect }: Props) {
           disabled={(!data && !error) || !!measuring || cancelling}
           onClick={() => {
             setMeasureError('')
+            setUninstallError('')
+            setUninstallStatus(undefined)
+            setConfirmUninstall(undefined)
             setMeasurements(new Map())
             setPage(0)
             setError(false)
@@ -250,6 +283,45 @@ export default function Apps({ active, selected, onSelect }: Props) {
               {measureError}
             </p>
           )}
+          {uninstallError && (
+            <p role="alert" className="app-warning">
+              {uninstallError}
+            </p>
+          )}
+          {uninstallStatus && (
+            <div className="app-uninstall-status" role="status">
+              {uninstallStatus.message}
+            </div>
+          )}
+          {confirmUninstall && (
+            <div
+              className="app-uninstall-confirm"
+              role="region"
+              aria-label="Confirmar desinstalação"
+            >
+              <p>
+                Iniciar fluxo oficial de desinstalação para{' '}
+                <strong>{confirmUninstall.name}</strong> (origem:{' '}
+                <strong>{confirmUninstall.source}</strong>)?
+              </p>
+              <div className="app-uninstall-actions">
+                <button
+                  className="refresh"
+                  disabled={uninstalling}
+                  onClick={() => setConfirmUninstall(undefined)}
+                >
+                  Cancelar
+                </button>
+                <button
+                  className="app-uninstall-btn"
+                  disabled={uninstalling}
+                  onClick={() => runUninstall(confirmUninstall)}
+                >
+                  {uninstalling ? 'Abrindo…' : 'Confirmar desinstalação'}
+                </button>
+              </div>
+            </div>
+          )}
           {data.warnings.length > 0 && (
             <div className="app-warning" role="status">
               <strong>Inventário parcial</strong>
@@ -338,6 +410,18 @@ export default function Apps({ active, selected, onSelect }: Props) {
                           </small>
                         </>
                       )}
+                      <button
+                        className="app-uninstall-link"
+                        disabled={uninstalling}
+                        aria-label={`Desinstalar ${entry.name}`}
+                        onClick={() => {
+                          setUninstallError('')
+                          setUninstallStatus(undefined)
+                          setConfirmUninstall(entry)
+                        }}
+                      >
+                        Desinstalar
+                      </button>
                     </div>
                   </li>
                 ))}

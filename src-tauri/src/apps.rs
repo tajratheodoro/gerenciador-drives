@@ -27,6 +27,7 @@ use std::sync::{
 pub(crate) struct InventoryLock {
     refresh: Mutex<()>,
     targets: Mutex<BTreeMap<String, Target>>,
+    pub(crate) entries: Mutex<Vec<AppEntry>>,
     active: Mutex<Option<(String, Arc<AtomicBool>)>>,
 }
 
@@ -151,12 +152,12 @@ struct RawEntry {
     icon: Option<String>,
 }
 
-#[derive(Serialize, Default)]
+#[derive(Clone, Serialize, Default)]
 #[serde(rename_all = "camelCase")]
-struct AppEntry {
-    id: String,
-    name: String,
-    source: String,
+pub(crate) struct AppEntry {
+    pub(crate) id: String,
+    pub(crate) name: String,
+    pub(crate) source: String,
     game: bool,
     version: Option<String>,
     paths: Vec<String>,
@@ -346,6 +347,7 @@ pub(crate) async fn list_apps(app: tauri::AppHandle) -> Result<Inventory, String
         let volumes = list_volumes()?;
         let entries = normalize(entries, |p| volume_for(p, &volumes));
         *state.targets.lock().map_err(|_| ERROR)? = targets(&entries);
+        *state.entries.lock().map_err(|_| ERROR)? = entries.clone();
         if !entries.is_empty()
             && warnings.is_empty()
             && !app
