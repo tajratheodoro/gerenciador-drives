@@ -2,7 +2,32 @@
 
 Projeto de código aberto para explorar discos do Windows, localizar programas e jogos, revisar caches, transferir arquivos com backup e acompanhar o hardware.
 
-**Fase atual** — [Especificação aprovada](docs/superpowers/specs/2026-12-21-gerenciador-drives-design.md). O [plano da v1](docs/superpowers/plans/2026-12-21-v1.md) acompanha as entregas, testes e pendências. A primeira etapa é a janela em Tauri 2, React, TypeScript e Rust. Ainda não há instalador disponível.
+**Prévia 0.1.0** — A janela Tauri lista os volumes locais montados no Windows. A aba Discos mostra rótulo, montagem, capacidade e espaço livre. O filtro por volume altera o resumo. Use Atualizar depois de conectar ou remover uma unidade. A consulta respeita as cotas do usuário e mostra unidades decimais (1 GB equivale a 1 bilhão de bytes).
+
+O painel funciona em modo de leitura. A preferência de tema fica no computador. As outras quatro abas estão em desenvolvimento. Consulte a [especificação aprovada](docs/superpowers/specs/2026-12-21-gerenciador-drives-design.md) e o [plano da v1](docs/superpowers/plans/2026-12-21-v1.md).
+
+## Executar no Windows
+
+Use Node.js 22.12 ou superior da linha 22, Rust estável MSVC x64, Visual Studio Build Tools com C++ x64, SDK do Windows e WebView2. Na raiz do repositório, execute em PowerShell:
+
+```powershell
+npm.cmd ci
+npm.cmd run tauri dev
+```
+
+Para gerar uma prévia local com interface incorporada, execute `npm.cmd run tauri build -- --debug --no-bundle`. O arquivo fica em `src-tauri/target/debug/gerenciador-drives.exe`. Esse build de desenvolvimento pode abrir um console. Não há instalador publicado.
+
+## Testar
+
+```powershell
+npm.cmd test
+npm.cmd run build
+npm.cmd exec -- playwright test
+cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
+cargo test --manifest-path src-tauri/Cargo.toml
+```
+
+O teste visual usa Microsoft Edge e dados sintéticos. O teste nativo de enumeração requer uma unidade local acessível. Abrir a página do Vite em um navegador comum não concede acesso aos discos.
 
 ## Recursos previstos
 

@@ -1,0 +1,8 @@
+import { defineConfig } from '@playwright/test'
+
+export default defineConfig({
+  testDir: 'e2e',
+  testMatch: '*.e2e.ts',
+  use: { channel: 'msedge', baseURL: 'http://localhost:1420' },
+  webServer: { command: 'npm run dev', url: 'http://localhost:1420' },
+})
