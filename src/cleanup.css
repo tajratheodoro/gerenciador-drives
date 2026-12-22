@@ -22,6 +22,7 @@
 
 .cleanup-summary {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -30,6 +31,90 @@
   border-radius: 16px;
   background: var(--wash);
   color: var(--sky);
+}
+
+.cleanup-summary-actions,
+.cleanup-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.cleanup-confirm {
+  margin-bottom: 18px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  border: 1px solid var(--accent);
+  background: var(--surface);
+  animation: cleanup-reveal 180ms ease-out;
+}
+
+.cleanup-confirm p {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.cleanup-confirm-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--accent);
+  color: #04202e;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cleanup-confirm-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.cleanup-report {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  border: 1px solid var(--edge);
+  background: var(--wash);
+  color: var(--sky);
+}
+
+.cleanup-report small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+}
+
+.cleanup-report-error {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+@keyframes cleanup-reveal {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cleanup-confirm {
+    animation-duration: 80ms;
+    transform: none;
+  }
 }
 
 .cleanup-section + .cleanup-section {

@@ -1,6 +1,7 @@
 mod apps;
 mod cleanup;
 mod jobs;
+mod recycle;
 mod scan;
 mod volumes;
 
@@ -15,6 +16,7 @@ pub fn run() {
     tauri::Builder::default()
         .manage(apps::InventoryLock::default())
         .manage(cleanup::CleanupState::default())
+        .manage(recycle::MutationLock::default())
         .manage(jobs::Jobs::default())
         .invoke_handler(tauri::generate_handler![
             list_volumes,
@@ -22,6 +24,7 @@ pub fn run() {
             apps::measure_app,
             apps::cancel_measure,
             cleanup::preview_cleanup,
+            recycle::recycle_selected,
             jobs::start_scan,
             jobs::cancel_scan,
             jobs::scan_status,
