@@ -2,6 +2,12 @@ import { useState } from 'react'
 import { invoke } from '@tauri-apps/api/core'
 import { AlertTriangle, Brush, CheckCircle2, Search, Trash2 } from 'lucide-react'
 import { size } from './size'
+import {
+  AsciiSpinner,
+  BentoCorners,
+  DotMatrixDisplay,
+  HalftoneField,
+} from './ui/Primitives'
 import './cleanup.css'
 
 export type CleanupCandidate = {
@@ -153,22 +159,33 @@ export default function Cleanup() {
       )}
 
       {loading ? (
-        <p role="status">Verificando temporários e caches…</p>
+        <p role="status" className="status-line">
+          <AsciiSpinner /> Verificando temporários e caches…
+        </p>
       ) : !items ? (
-        <div className="cleanup-empty">
-          <Brush size={28} aria-hidden="true" />
+        <div className="cleanup-empty bento-featured">
+          <BentoCorners />
+          <HalftoneField variant="center" />
+          <Brush size={22} aria-hidden="true" />
           <p>Execute a verificação rápida para revisar itens elegíveis e possíveis resíduos.</p>
         </div>
       ) : !items.length ? (
         <p role="status">Nenhum item elegível ou resíduo encontrado nesta verificação.</p>
       ) : (
         <>
-          <div className="cleanup-summary" role="status" aria-live="polite">
-            <span>
+          <div
+            className="cleanup-summary bento-featured"
+            role="status"
+            aria-live="polite"
+          >
+            <BentoCorners />
+            <span className="tech-mono">
               {selectedItems.length} selecionado{selectedItems.length === 1 ? '' : 's'}
             </span>
             <div className="cleanup-summary-actions">
-              <strong>{size(selectedBytes)}</strong>
+              <strong>
+                <DotMatrixDisplay value={size(selectedBytes)} size="md" />
+              </strong>
               <button
                 className="refresh"
                 disabled={!selectedItems.length || recycling || confirming}

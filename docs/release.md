@@ -38,16 +38,14 @@ Publique o arquivo `.exe` acompanhado do valor `SHA256` nas [versões do projeto
 
 - Código próprio licenciado sob **MIT** ([LICENSE](../LICENSE)). Consulte dependências em [THIRD-PARTY-NOTICES.txt](../THIRD-PARTY-NOTICES.txt).
 - O modo NSIS está configurado para `currentUser` em `PortugueseBR`. O Windows precisa do **Microsoft Edge WebView2 Runtime** (instalado nativamente no Windows 11 e atualizado no Windows 10 22H2).
-- **Assinatura digital:** se não houver certificado de assinatura de código configurado, o instalador é distribuído **sem assinatura digital**. Informe isso explicitamente nas notas da versão.
+- **Assinatura digital:** a primeira versão será assinada digitalmente. Assine o instalador final e verifique a assinatura antes da publicação.
 
 ## Checklist de validação antes da publicação
 
-- [ ] Instalar, abrir, executar e desinstalar em **Windows 10 22H2 x64** limpo.
-- [ ] Instalar, abrir, executar e desinstalar em **Windows 11 x64** limpo.
+- [ ] Validar instalação, execução, restauração e desinstalação do aplicativo.
 - [ ] Validar contraste, foco por teclado, movimento reduzido e escala nativa de 100% a 200%.
-- [ ] Testar fluxo prático de desinstalação em VM descartável.
 - [ ] Conferir métricas de CPU/RAM do Monitor com o Gerenciador de Tarefas do Windows.
-- [ ] Verificar o hash SHA-256 do instalador final antes de publicar no GitHub Releases.
+- [ ] Verificar a assinatura digital e o hash SHA-256 do instalador final antes de publicar no GitHub Releases.
 
 ## Limitações conhecidas da 1.0.0
 

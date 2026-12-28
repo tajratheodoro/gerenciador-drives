@@ -10,7 +10,7 @@ Permitir que uma pessoa descubra o que ocupa cada disco do computador, recupere 
 
 O responsável pelo projeto escolheu Tauri com React e Rust pela liberdade de composição da interface e pelo controle das operações locais. Electron com React facilitaria compartilhar código JavaScript, com o custo de distribuir o navegador. C# com WinUI 3 ofereceria controles nativos, com trabalho adicional para adaptar as referências em React.
 
-Tauri 2, React com TypeScript e Rust estável. Alvo inicial de distribuição em Windows 10 22H2 e Windows 11 x64. Validar ambos antes de anunciar compatibilidade. Licença MIT para código próprio. Conferir licenças de bibliotecas, ícones e fontes antes da inclusão. Usar as referências como inspiração visual.
+Tauri 2, React com TypeScript e Rust estável. Alvo inicial de distribuição em Windows 10 22H2 e Windows 11 x64. A compatibilidade anunciada deve refletir as validações efetivamente realizadas. Licença MIT para código próprio. Conferir licenças de bibliotecas, ícones e fontes antes da inclusão. Usar as referências como inspiração visual.
 
 ## Experiência
 
@@ -97,10 +97,10 @@ Executar como usuário comum. Deixar elevação a cargo dos fluxos oficiais quan
 | --- | --- |
 | 1. Fundação | Licença definida, README, .gitignore, processo da v1, janela Tauri, navegação e temas verificados |
 | 2. Inventário | Volumes reais, análise cancelável, ícones, filtros, caminhos desconhecidos e permissões testados |
-| 3. Limpeza e desinstalação | Prévia e proteção contra troca de caminho testadas. Fluxos de remoção validados em máquina descartável |
+| 3. Limpeza e desinstalação | Prévia e proteção contra troca de caminho testadas. Proteções dos fluxos de remoção testadas |
 | 4. Transferências | Backup e restauração conferidos byte a byte. Testes de disco cheio, desconexão, conflito, alteração simultânea e interrupção em cada etapa |
-| 5. Monitor e publicação | Métricas comparadas com ferramentas do Windows, sensores ausentes testados, instalador e desinstalação validados em ambiente limpo |
+| 5. Monitor e publicação | Métricas comparadas com ferramentas do Windows, sensores ausentes testados, instalador e desinstalação validados |
 
 O coordenador lê o processo da v1, README, estado do Git e últimos commits antes de distribuir tarefas independentes. Registra responsáveis, trabalho concluído, etapa atual, bloqueios, testes e próxima ação no documento de processo. Integra e verifica cada marco, atualiza o README, faz commits curtos sem atribuição automática e envia ao GitHub. Nenhum teste destrutivo usa dados pessoais.
 
-Distribuir instalador NSIS em `.exe` pelo GitHub Releases com versão, hash SHA-256, instruções sobre WebView2, notas de versão e limitações conhecidas. Proponho assinatura digital opcional na primeira versão. Se não houver certificado, informar claramente que o instalador não foi assinado. A v1 exige testes automatizados do backend e da interface, validação manual nos sistemas suportados e recuperação demonstrada. Não publicar enquanto houver risco conhecido de perda de dados nos fluxos aceitos.
+Distribuir instalador NSIS em `.exe` pelo GitHub Releases com versão, hash SHA-256, instruções sobre WebView2, notas de versão e limitações conhecidas. A primeira versão será assinada digitalmente; verificar a assinatura do instalador final antes da publicação. A v1 exige testes automatizados do backend e da interface, validação manual geral e recuperação demonstrada. Não publicar enquanto houver risco conhecido de perda de dados nos fluxos aceitos.

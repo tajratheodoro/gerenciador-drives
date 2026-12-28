@@ -9,6 +9,12 @@ import {
   Trash2,
 } from 'lucide-react'
 import { size } from './size'
+import {
+  AsciiSpinner,
+  BentoCorners,
+  DotMatrixDisplay,
+  ScrambleGlyph,
+} from './ui/Primitives'
 import './transfers.css'
 
 export type TransferManifest = {
@@ -53,7 +59,9 @@ export default function Transfers() {
   async function refresh() {
     try {
       const items = await invoke<TransferManifest[]>('list_transfers')
-      setJournals(items)
+      if (Array.isArray(items) && items.every((i) => typeof i.stage === 'string')) {
+        setJournals(items)
+      }
     } catch {
       // Silencioso na abertura se ainda não houver diário.
     }
@@ -175,13 +183,15 @@ export default function Transfers() {
     <>
       <div className="title-row">
         <h1>Transferências</h1>
+        <ScrambleGlyph text="SHA-256" />
       </div>
 
       <p className="transfers-intro">
         Prepare um backup verificado com SHA-256 antes de transferir arquivos e pastas pessoais. Pastas gerenciadas por instaladores, Windows ou Steam não são movidas por este fluxo.
       </p>
 
-      <form className="transfers-form" onSubmit={submit}>
+      <form className="transfers-form bento-featured" onSubmit={submit}>
+        <BentoCorners />
         <label className="transfers-field">
           <span>Pasta de origem</span>
           <input
@@ -218,7 +228,11 @@ export default function Transfers() {
             type="submit"
             disabled={busy || !source.trim() || !target.trim() || !backup.trim()}
           >
-            <ShieldCheck size={16} aria-hidden="true" />
+            {busy ? (
+              <AsciiSpinner />
+            ) : (
+              <ShieldCheck size={16} aria-hidden="true" />
+            )}
             {busy ? 'Processando…' : 'Preparar backup verificado'}
           </button>
         </div>
@@ -247,8 +261,12 @@ export default function Transfers() {
             {journals.map((item) => (
               <li key={item.id}>
                 <div className="transfers-item-head">
-                  <strong>{stageLabels[item.stage] ?? item.stage}</strong>
-                  <span>{size(item.totalBytes)}</span>
+                  <strong className="tech-badge">
+                    {stageLabels[item.stage] ?? item.stage}
+                  </strong>
+                  <span>
+                    <DotMatrixDisplay value={size(item.totalBytes)} size="sm" />
+                  </span>
                 </div>
                 <small>
                   {item.id} · {item.fileCount}{' '}

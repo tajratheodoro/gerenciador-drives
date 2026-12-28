@@ -13,6 +13,7 @@ import Apps from './Apps'
 import Cleanup from './Cleanup'
 import Transfers from './Transfers'
 import Monitor from './Monitor'
+import { AsciiSpinner, ScrambleGlyph } from './ui/Primitives'
 
 const tabs = [
   { name: 'Discos', icon: HardDrive },
@@ -76,8 +77,13 @@ export default function App() {
     <div className="app-shell">
       <header className="app-header">
         <div className="brand">
-          <HardDrive size={26} aria-hidden="true" />
-          <span>Drives</span>
+          <span className="brand-mark" aria-hidden="true">
+            <HardDrive size={19} />
+          </span>
+          <div className="brand-meta">
+            <span>Drives</span>
+            <ScrambleGlyph text="SYS // v1.0" />
+          </div>
         </div>
         <div className="tabs" role="tablist" aria-label="Seções">
           {tabs.map(({ name, icon: Icon }, index) => (
@@ -119,7 +125,8 @@ export default function App() {
               document.getElementById('tab-0')?.focus()
             }}
           >
-            <HardDrive size={18} /> {progress} · Ver análise
+            <AsciiSpinner />
+            <HardDrive size={16} aria-hidden="true" /> {progress} · Ver análise
           </button>
         )}
         {tabs.map(({ name }, index) => (
