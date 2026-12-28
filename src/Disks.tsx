@@ -9,6 +9,13 @@ import {
 } from 'lucide-react'
 import Explorer from './Explorer'
 import { size } from './size'
+import {
+  AsciiSpinner,
+  BentoCorners,
+  DotMatrixBar,
+  DotMatrixDisplay,
+  HalftoneField,
+} from './ui/Primitives'
 
 type Volume = {
   id: string
@@ -25,34 +32,6 @@ function readable(v: Volume): v is Volume & { total: number; free: number } {
     v.free !== null &&
     v.free >= 0 &&
     v.free <= v.total
-  )
-}
-
-// Ilustração fixa. As únicas escalas de uso são as barras rotuladas.
-function Landscape() {
-  return (
-    <svg
-      className="landscape"
-      viewBox="0 0 540 180"
-      preserveAspectRatio="none"
-      aria-hidden
-    >
-      {Array.from({ length: 27 }, (_, row) => {
-        const y = 123 + row * 3
-        return (
-          <path
-            key={row}
-            d={`M0 ${y} C145 ${y + 40}, 165 ${-8 + row * 8}, 285 ${93 + row * 3} S440 ${-60 + row * 9}, 555 ${52 + row * 4}`}
-            stroke="currentColor"
-            opacity={1 - row / 31}
-            strokeWidth="2.4"
-            fill="none"
-            strokeDasharray="0.1 6"
-            strokeLinecap="round"
-          />
-        )
-      })}
-    </svg>
   )
 }
 
@@ -182,25 +161,30 @@ export default function Disks({
       {error ? (
         <p role="alert">{error}</p>
       ) : loading ? (
-        <p role="status">Consultando volumes…</p>
+        <p role="status" className="status-line">
+          <AsciiSpinner /> Consultando volumes…
+        </p>
       ) : !items.length ? (
         <p role="status">Nenhum volume local encontrado.</p>
       ) : (
         <div hidden={!!job}>
-          <div className="overview">
-            <Landscape />
+          <div className="overview bento-featured">
+            <BentoCorners />
+            <HalftoneField variant="hero" />
             <div className="eyebrow">
-              <Layers3 size={17} /> Armazenamento{' '}
+              <Layers3 size={15} /> Armazenamento{' '}
               {selected ? 'do volume' : 'total'}
             </div>
-            <strong>{total ? size(total) : '—'}</strong>
+            <strong className="overview-metric">
+              {total ? <DotMatrixDisplay value={size(total)} size="xl" /> : '—'}
+            </strong>
             <div className="stats">
               <span>
-                <i />
+                <i className="stat-dot" aria-hidden="true" />
                 {total ? size(total - free) : '—'} em uso
               </span>
               <span>
-                <i />
+                <i className="stat-dot stat-dot-free" aria-hidden="true" />
                 {total ? size(free) : '—'} livres
               </span>
             </div>
@@ -245,11 +229,16 @@ export default function Disks({
                   {readable(v) ? (
                     <>
                       <div className="usage">
-                        <b>{percent}%</b> em uso
+                        <b className="usage-value">
+                          <DotMatrixDisplay value={`${percent}%`} size="md" />
+                        </b>
+                        <span className="usage-label">em uso</span>
                       </div>
-                      <div className="bar">
-                        <div style={{ width: percent + '%' }} />
-                      </div>
+                      <DotMatrixBar
+                        percent={percent ?? 0}
+                        columns={22}
+                        rows={2}
+                      />
                       <div className="space">
                         <b>{size(v.free)} livres</b>
                         <span>de {size(v.total)}</span>
@@ -260,12 +249,16 @@ export default function Disks({
                         aria-label={'Analisar ' + v.mount}
                         onClick={(event) => analyze(v, event.currentTarget)}
                       >
-                        <ScanSearch size={17} />
+                        {starting === v.id ? (
+                          <AsciiSpinner />
+                        ) : (
+                          <ScanSearch size={16} />
+                        )}
                         {starting === v.id ? 'Preparando…' : 'Analisar'}
                       </button>
                     </>
                   ) : (
-                    <p>Indisponível</p>
+                    <p className="disk-unavailable">Indisponível</p>
                   )}
                 </article>
               )

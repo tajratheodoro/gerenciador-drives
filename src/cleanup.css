@@ -1,5 +1,5 @@
 .cleanup-intro {
-  margin: 10px 0 18px;
+  margin: 12px 0 18px;
   color: var(--muted);
   font-size: 14px;
   line-height: 1.55;
@@ -11,13 +11,22 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  padding: 40px 24px;
-  border-radius: 20px;
+  gap: 10px;
+  padding: 34px 24px;
+  border-radius: 14px;
   border: 1px dashed var(--edge);
   background: var(--surface);
   color: var(--muted);
   text-align: center;
+}
+
+.cleanup-empty svg.lucide {
+  color: var(--accent);
+}
+
+.cleanup-empty p {
+  margin: 0;
+  max-width: 48ch;
 }
 
 .cleanup-summary {
@@ -26,11 +35,12 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 18px;
+  padding: 14px 18px;
   margin-bottom: 18px;
-  border-radius: 16px;
-  background: var(--wash);
-  color: var(--sky);
+  border-radius: 14px;
+  border: 1px solid var(--edge);
+  background: var(--surface);
+  color: var(--fg);
 }
 
 .cleanup-summary-actions,
@@ -44,7 +54,7 @@
 .cleanup-confirm {
   margin-bottom: 18px;
   padding: 16px 18px;
-  border-radius: 16px;
+  border-radius: 12px;
   border: 1px solid var(--accent);
   background: var(--surface);
   animation: cleanup-reveal 180ms ease-out;
@@ -60,12 +70,13 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 16px;
-  border: 0;
-  border-radius: 14px;
+  padding: 9px 15px;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
   background: var(--accent);
-  color: #04202e;
+  color: var(--bg);
   font: inherit;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -80,22 +91,25 @@
   align-items: flex-start;
   gap: 12px;
   margin-bottom: 18px;
-  padding: 14px 18px;
-  border-radius: 16px;
+  padding: 14px 16px;
+  border-radius: 12px;
   border: 1px solid var(--edge);
-  background: var(--wash);
+  background: var(--surface);
   color: var(--sky);
 }
 
 .cleanup-report small {
   display: block;
   margin-top: 3px;
+  font-family: 'Cascadia Mono', 'Consolas', ui-monospace, monospace;
+  font-size: 11.5px;
   color: var(--muted);
 }
 
 .cleanup-report-error {
   margin-top: 4px;
-  font-size: 13px;
+  font-family: 'Cascadia Mono', 'Consolas', ui-monospace, monospace;
+  font-size: 12px;
   color: var(--muted);
 }
 
@@ -132,13 +146,13 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border-radius: 20px;
+  border-radius: 14px;
   background: var(--surface);
   border: 1px solid var(--edge);
 }
 
 .cleanup-list li + li {
-  border-top: 1px solid var(--edge);
+  border-top: 1px dotted var(--edge);
 }
 
 .cleanup-check,
@@ -147,7 +161,7 @@
   grid-template-columns: auto 1fr auto;
   gap: 8px 14px;
   align-items: start;
-  padding: 14px 18px;
+  padding: 14px 16px;
 }
 
 .cleanup-uncertain {
@@ -159,23 +173,28 @@
 }
 
 .cleanup-check input[type='checkbox'] {
-  margin-top: 4px;
-  width: 17px;
-  height: 17px;
+  margin-top: 3px;
+  width: 16px;
+  height: 16px;
   accent-color: var(--accent);
 }
 
 .cleanup-body {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
+.cleanup-body strong {
+  font-size: 13.5px;
+}
+
 .cleanup-path {
+  font-family: 'Cascadia Mono', 'Consolas', ui-monospace, monospace;
   color: var(--sky);
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .cleanup-body small {
@@ -185,6 +204,8 @@
 }
 
 .cleanup-size {
+  font-family: 'Cascadia Mono', 'Consolas', ui-monospace, monospace;
+  font-size: 12.5px;
   font-weight: 600;
   white-space: nowrap;
 }

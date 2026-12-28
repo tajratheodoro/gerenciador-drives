@@ -1,7 +1,13 @@
 import { useEffect, useState } from 'react'
 import { invoke } from '@tauri-apps/api/core'
-import { File, Folder, FolderOpen, CircleCheck, ScanSearch } from 'lucide-react'
+import { File, Folder, FolderOpen, CircleCheck } from 'lucide-react'
 import { size } from './size'
+import {
+  AsciiSpinner,
+  BentoCorners,
+  DotMatrixBar,
+  DotMatrixDisplay,
+} from './ui/Primitives'
 import './explorer.css'
 
 type Props = {
@@ -120,13 +126,14 @@ function Analysis({ job: { id, mount }, onClose, onProgress }: Props) {
   }
 
   return (
-    <article className="explorer">
+    <article className="explorer bento-featured">
+      <BentoCorners />
       <div className="scan-tools">
         <h2 aria-live="polite">
           {state === 'done' && (
-            <CircleCheck className="scan-complete" aria-hidden size={22} />
+            <CircleCheck className="scan-complete" aria-hidden size={20} />
           )}
-          {running && <ScanSearch aria-hidden size={22} />}
+          {running && <AsciiSpinner />}
           {labels[state]} · {mount}
         </h2>
         {running ? (
@@ -147,27 +154,55 @@ function Analysis({ job: { id, mount }, onClose, onProgress }: Props) {
           <dl className="scan-summary">
             <div>
               <dt>Itens processados</dt>
-              <dd>{count(status.processed)}</dd>
+              <dd>
+                <DotMatrixDisplay
+                  value={count(status.processed)}
+                  size="md"
+                  pulse={running}
+                />
+              </dd>
             </div>
             <div>
               <dt>Tempo decorrido</dt>
-              <dd>{elapsed}</dd>
+              <dd>
+                <DotMatrixDisplay value={elapsed} size="md" />
+              </dd>
             </div>
             {running ? (
               <div title="Estimativa aproximada pelo espaço já contabilizado e ritmo médio. Pode variar de acordo com os arquivos.">
                 <dt>Tempo restante estimado</dt>
-                <dd>{remaining}</dd>
+                <dd>
+                  <DotMatrixDisplay value={remaining} size="md" />
+                </dd>
               </div>
             ) : (
               state === 'done' && (
                 <>
                   <div>
                     <dt>Espaço alocado</dt>
-                    <dd>{state === 'done' ? size(status.allocated) : '—'}</dd>
+                    <dd>
+                      {state === 'done' ? (
+                        <DotMatrixDisplay
+                          value={size(status.allocated)}
+                          size="md"
+                        />
+                      ) : (
+                        '—'
+                      )}
+                    </dd>
                   </div>
                   <div>
                     <dt>Tamanho lógico</dt>
-                    <dd>{state === 'done' ? size(status.logical) : '—'}</dd>
+                    <dd>
+                      {state === 'done' ? (
+                        <DotMatrixDisplay
+                          value={size(status.logical)}
+                          size="md"
+                        />
+                      ) : (
+                        '—'
+                      )}
+                    </dd>
                   </div>
                 </>
               )
@@ -254,7 +289,9 @@ function Results({ id }: { id: string }) {
           </button>
         </p>
       ) : !page ? (
-        <p role="status">Carregando…</p>
+        <p role="status" className="status-line">
+          <AsciiSpinner /> Carregando…
+        </p>
       ) : (
         <>
           {!largest && (
@@ -301,22 +338,19 @@ function Results({ id }: { id: string }) {
                   )}
                   {largest && <small>{item.path}</small>}
                 </div>
-                <div>
-                  <div
+                <div className="scan-item-metrics">
+                  <DotMatrixBar
+                    percent={
+                      (100 * item.allocated) /
+                      Math.max(1, page.items[0].allocated)
+                    }
+                    columns={18}
+                    rows={1}
+                    compact
                     className="scan-meter"
-                    aria-hidden="true"
                     title="Espaço relativo ao maior item da página"
-                  >
-                    <div
-                      style={{
-                        width:
-                          (100 * item.allocated) /
-                            Math.max(1, page.items[0].allocated) +
-                          '%',
-                      }}
-                    />
-                  </div>
-                  {size(item.allocated)} alocados
+                  />
+                  <span className="scan-alloc">{size(item.allocated)} alocados</span>
                   <small>{size(item.logical)} de tamanho lógico</small>
                 </div>
                 <button

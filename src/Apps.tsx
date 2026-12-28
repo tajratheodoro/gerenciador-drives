@@ -10,6 +10,7 @@ import {
   Search,
 } from 'lucide-react'
 import { size } from './size'
+import { AsciiSpinner } from './ui/Primitives'
 import './apps.css'
 
 type AppEntry = {
@@ -209,7 +210,9 @@ export default function Apps({ active, selected, onSelect }: Props) {
           Não foi possível consultar os aplicativos. Tente atualizar a lista.
         </p>
       ) : !data ? (
-        <p role="status">Consultando aplicativos instalados…</p>
+        <p role="status" className="status-line">
+          <AsciiSpinner /> Consultando aplicativos instalados…
+        </p>
       ) : (
         <>
           <div className="app-filters">
@@ -268,7 +271,9 @@ export default function Apps({ active, selected, onSelect }: Props) {
           </div>
           {measuring && (
             <div className="app-measuring">
-              <span role="status">Medindo a pasta de {measuring.name}…</span>
+              <span role="status" className="app-measuring-label">
+                <AsciiSpinner /> Medindo a pasta de {measuring.name}…
+              </span>
               <button
                 className="refresh"
                 disabled={cancelling}
